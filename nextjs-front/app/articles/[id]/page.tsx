@@ -57,7 +57,12 @@ export default async function ArticlePage({
           image: headerImage ? [headerImage.url] : undefined,
           datePublished: article.published_at,
           dateModified: article.updated_at,
-          author: { "@type": "Person", name: article.user.name },
+          // 記事を書けるのは管理者（サイトの運営者）だけなので、著者の紹介は About のページにする
+          author: {
+            "@type": "Person",
+            name: article.user.name,
+            url: `${siteUrl}/about`,
+          },
           publisher: {
             "@type": "Organization",
             name: SITE_DATA.title,

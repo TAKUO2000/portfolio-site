@@ -74,7 +74,7 @@ describe("sitemap.xml", () => {
     return fetchMock;
   }
 
-  it("トップ・記事一覧と、APIの全ページの公開記事を載せる", async () => {
+  it("トップ・記事一覧・Works・Aboutと、APIの全ページの公開記事を載せる", async () => {
     vi.stubEnv("SITE_URL", "https://takuosblog.com");
     const fetchMock = stubArticlePages([
       [{ id: 3, updated_at: "2026-11-01T00:00:00.000000Z" }],
@@ -91,6 +91,9 @@ describe("sitemap.xml", () => {
         url: "https://takuosblog.com/articles",
         lastModified: "2026-11-20T00:00:00.000000Z",
       },
+      // 中身を siteData.ts に書いているページは、更新日を持たない
+      { url: "https://takuosblog.com/works" },
+      { url: "https://takuosblog.com/about" },
       {
         url: "https://takuosblog.com/articles/3",
         lastModified: "2026-11-01T00:00:00.000000Z",
@@ -103,13 +106,15 @@ describe("sitemap.xml", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("記事が0件でも、トップと記事一覧は載せる", async () => {
+  it("記事が0件でも、トップ・記事一覧・Works・Aboutは載せる", async () => {
     vi.stubEnv("SITE_URL", "https://takuosblog.com");
     stubArticlePages([]);
 
     await expect(sitemap()).resolves.toEqual([
       { url: "https://takuosblog.com", lastModified: undefined },
       { url: "https://takuosblog.com/articles", lastModified: undefined },
+      { url: "https://takuosblog.com/works" },
+      { url: "https://takuosblog.com/about" },
     ]);
   });
 });
