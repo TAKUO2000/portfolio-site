@@ -4,7 +4,7 @@ import { fetchAllArticles } from "@/app/lib/articles";
 import { getSiteUrl } from "@/app/lib/site";
 
 /**
- * トップ・記事一覧・公開している記事を載せる。
+ * トップ・記事一覧・Works・About・公開している記事を載せる。
  *
  * 記事はfetchArticlesと同じタグ付きのキャッシュで取るので、記事の公開・更新・削除
  * （app/api/revalidate）と一定時間ごとに作り直される。
@@ -22,6 +22,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: siteUrl, lastModified: latestModified },
     { url: `${siteUrl}/articles`, lastModified: latestModified },
+    // 中身は siteData.ts に書いていて、更新日を持たないので、最終更新日は付けない
+    { url: `${siteUrl}/works` },
+    { url: `${siteUrl}/about` },
     ...articles.map((article) => ({
       url: `${siteUrl}/articles/${article.id}`,
       lastModified: article.updated_at,

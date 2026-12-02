@@ -17,7 +17,8 @@ interface CategoryBoxProps {
   compact?: boolean;
 }
 
-const ICON_MAP: Record<number, FC<SVGProps<SVGSVGElement>>> = {
+/** カテゴリの id ごとのアイコン。無い id は ThreeDots（その他）にする。About のページでも使う */
+export const CATEGORY_ICON_MAP: Record<number, FC<SVGProps<SVGSVGElement>>> = {
   1: Code, // 技術
   2: Controller, // 趣味
   3: Necktie, // ビジネス
@@ -31,7 +32,7 @@ export default function CategoryBox({
   compact = false,
 }: CategoryBoxProps) {
   const color = CATEGORY_COLORS[id] ?? CATEGORY_DEFAULT_COLOR;
-  const Icon = ICON_MAP[id] ?? ThreeDots; // その他・未知のカテゴリ
+  const Icon = CATEGORY_ICON_MAP[id] ?? ThreeDots; // その他・未知のカテゴリ
 
   return (
     <div

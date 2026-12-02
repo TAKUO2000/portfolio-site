@@ -1,4 +1,7 @@
+"use client";
+
 import type { TocHeading } from "@/app/lib/articleMarkdown";
+import { scrollToHeading } from "@/app/lib/scrollToHeading";
 
 interface TableOfContentsProps {
   headings: TocHeading[];
@@ -21,6 +24,7 @@ export default function TableOfContents({ headings }: TableOfContentsProps) {
           <li key={heading.id} className={INDENT_BY_DEPTH[heading.depth]}>
             <a
               href={`#${encodeURIComponent(heading.id)}`}
+              onClick={scrollToHeading}
               className="block wrap-break-word hover:text-foreground hover:underline"
             >
               {heading.text}

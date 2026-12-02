@@ -69,6 +69,7 @@ export default async function Home() {
           iconAlt="サイトのアイコン（ドット絵）"
           title={SITE_DATA.aboutSite.title}
           text={SITE_DATA.aboutSite.description}
+          links={SITE_DATA.aboutSite.links}
         />
         <AboutSite
           about={"me"}
@@ -76,6 +77,7 @@ export default async function Home() {
           iconAlt="犬のチロ（ドット絵）"
           title={SITE_DATA.aboutMe.title}
           text={SITE_DATA.aboutMe.description}
+          links={SITE_DATA.aboutMe.links}
         />
         <Footer />
       </main>
