@@ -124,7 +124,6 @@ describe("About のページ", () => {
         "@type": "Person",
         name: "TAKUO2000",
         url: "https://takuosblog.com/about",
-        image: "https://takuosblog.com/IconAboutMePixel.png",
         jobTitle: "Webアプリ バックエンドエンジニア",
         sameAs: [
           "https://x.com/TAKUO2000",

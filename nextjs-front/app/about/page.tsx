@@ -54,7 +54,10 @@ export default function AboutPage() {
 
   return (
     <>
-      {/* 自己紹介のページであることと、その人物を検索エンジンに伝える */}
+      {/*
+        自己紹介のページであることと、その人物を検索エンジンに伝える。
+        image は付けない（ページの画像は犬のチロで、本人の画像として伝わると実態と合わない）
+      */}
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -64,7 +67,6 @@ export default function AboutPage() {
             "@type": "Person",
             name,
             url: `${siteUrl}/about`,
-            image: `${siteUrl}/IconAboutMePixel.png`,
             jobTitle: me.job,
             sameAs: accounts.map((account) => account.href),
           },
