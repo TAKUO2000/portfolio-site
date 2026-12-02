@@ -82,9 +82,14 @@ export default function AboutPage() {
         </div>
 
         <div className="mx-auto max-w-220 px-5 pt-8 pb-18 md:px-6 md:pb-26">
-          <h1 className="mb-7 font-pixel text-3xl leading-tight font-bold md:mb-14">
-            About
-          </h1>
+          <div className="mb-7 flex flex-col gap-3 md:mb-14">
+            <h1 className="font-pixel text-3xl leading-tight font-bold">
+              About
+            </h1>
+            <p className="text-sm text-gray-700 md:text-base">
+              {SITE_DATA.about.lead}
+            </p>
+          </div>
 
           {/* xl未満は、本文の上に開け閉めできる目次を置く */}
           <div className="mb-14 xl:hidden">

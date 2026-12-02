@@ -7,6 +7,7 @@ import CategoryBox from "@/app/components/ui/CategoryBox";
 import TagBox from "@/app/components/ui/TagBox";
 import WindowTitleBar from "@/app/components/ui/WindowTitleBar";
 import ArticleSidebar from "@/app/components/ui/ArticleSidebar";
+import Breadcrumb from "@/app/components/ui/Breadcrumb";
 import {
   articleRehypePlugins,
   articleRemarkPlugins,
@@ -75,6 +76,16 @@ export default async function ArticlePage({
       />
       <Header />
       <main className="mx-auto w-full max-w-5xl px-5 pt-8 pb-16 md:px-4 md:pb-18">
+        {/* 本文のウィンドウ風の枠は外側に 4px はみ出すので、その分より広く空ける。md未満は本文（mx-1）と左端をそろえる */}
+        <div className="mb-5 px-1 md:px-0">
+          <Breadcrumb
+            items={[
+              { name: "トップ", href: "/" },
+              { name: "記事一覧", href: "/articles" },
+              { name: article.title, href: `/articles/${article.id}` },
+            ]}
+          />
+        </div>
         {/* md以上は本文と目次の横並び */}
         <div className="flex items-start gap-9">
           {/* 本文エリア (md以上で8割)。ウィンドウ風の枠と影は外側にはみ出すので、md未満は左右を少し空ける */}
