@@ -41,22 +41,41 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function renderArticleJsonLd() {
+/** 記事のページに並ぶ構造化データ（BlogPosting と BreadcrumbList）のうち、指定した型のものを返す */
+async function renderArticleJsonLd(type: string) {
   const page = await ArticlePage({ params: Promise.resolve({ id: "12" }) });
   const { container } = render(page);
-  const script = container.querySelector('script[type="application/ld+json"]');
-  return JSON.parse(script!.innerHTML);
+  const scripts = container.querySelectorAll(
+    'script[type="application/ld+json"]',
+  );
+  const all = [...scripts].map((script) => JSON.parse(script.innerHTML));
+  return all.find((data) => data["@type"] === type);
 }
 
 describe("記事のページの構造化データ", () => {
   // 記事を書けるのは管理者（サイトの運営者）だけなので、著者の紹介は About のページにする
   it("著者は、記事のユーザー名と About のページで伝える", async () => {
-    const data = await renderArticleJsonLd();
+    const data = await renderArticleJsonLd("BlogPosting");
 
     expect(data.author).toEqual({
       "@type": "Person",
       name: "TAKUO2000",
       url: "https://takuosblog.com/about",
     });
+  });
+
+  it("パンくずリストは、トップ > 記事一覧 > 記事のタイトル の順で、最後は記事の canonical にする", async () => {
+    const data = await renderArticleJsonLd("BreadcrumbList");
+
+    expect(
+      data.itemListElement.map((item: { name: string; item: string }) => [
+        item.name,
+        item.item,
+      ]),
+    ).toEqual([
+      ["トップ", "https://takuosblog.com"],
+      ["記事一覧", "https://takuosblog.com/articles"],
+      ["記事のタイトル", "https://takuosblog.com/articles/12"],
+    ]);
   });
 });
