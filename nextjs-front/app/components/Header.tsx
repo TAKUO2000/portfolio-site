@@ -5,6 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import HeaderAuthStatus from "./HeaderAuthStatus";
 
+/** ロゴの右（スマホ幅ではメニューの中）に並べるページへのリンク */
+const NAV_LINKS = [
+  { href: "/articles", label: "Articles" },
+  { href: "/works", label: "Works" },
+  { href: "/about", label: "About" },
+] as const;
+
 export default function Header() {
   // スマホ幅でのメニューの開閉。md以上では常に表示するので使わない
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -85,12 +92,17 @@ export default function Header() {
             onClick={closeMenuOnAction}
             className={`${isMenuOpen ? "flex" : "hidden"} basis-full flex-col items-start gap-4.5 px-2.5 pt-4.5 pb-2.5 md:flex md:min-w-0 md:flex-1 md:basis-auto md:flex-row md:items-center md:justify-between md:gap-4 md:ml-10 md:p-0`}
           >
-            <Link
-              href="/articles"
-              className="font-pixel text-sm leading-11 hover:underline md:leading-5"
-            >
-              Articles
-            </Link>
+            <div className="flex flex-col items-start gap-4.5 md:flex-row md:items-center md:gap-6">
+              {NAV_LINKS.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="font-pixel text-sm leading-11 hover:underline md:leading-5"
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
             <HeaderAuthStatus />
           </div>
         </nav>

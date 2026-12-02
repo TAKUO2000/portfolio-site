@@ -130,3 +130,65 @@ describe("AboutSite の見出しの大きさ", () => {
     expect(heading.classList.contains("md:text-[40px]")).toBe(true);
   });
 });
+
+describe("AboutSite の詳しいページへのリンク", () => {
+  it("渡したリンクを、説明文の下に並べる", () => {
+    render(
+      <AboutSite
+        about="me"
+        icon="/icon.png"
+        iconAlt="アイコン"
+        title={["About", "TAKUO2000"]}
+        text="本文"
+        links={[
+          { label: "プロフィール", href: "/about#me" },
+          { label: "作ったもの", href: "/works" },
+        ]}
+      />,
+    );
+
+    const links = screen.getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/about#me",
+      "/works",
+    ]);
+    expect(links[0].textContent).toBe("プロフィール");
+  });
+
+  // Top の「最近の投稿」「人気の投稿」のボタンと見た目を揃える（黒地に白い文字、4px の枠と右下の影、押すと沈む）
+  it("リンクは、Top のほかのボタンと同じ見た目にする", () => {
+    render(
+      <AboutSite
+        about="site"
+        icon="/icon.png"
+        iconAlt="アイコン"
+        title={["About", "This Site"]}
+        text="本文"
+        links={[{ label: "このサイトについて", href: "/about#site" }]}
+      />,
+    );
+
+    const link = classesOf(screen.getByRole("link"));
+    expect(link).toContain("pixel-card");
+    expect(link).toContain("pixel-press");
+    expect(link).toContain("bg-foreground");
+    expect(link).toContain("text-white");
+  });
+
+  it("リンクを渡さなければ、何も出さない", () => {
+    renderAbout("site");
+
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
+  // Topページから About・Works のページへ行けるようにする
+  it("Topページでは、サイトの紹介から About の「このサイトについて」へ、自己紹介から About の自己紹介と Works へつなぐ", () => {
+    expect(SITE_DATA.aboutSite.links.map((link) => link.href)).toEqual([
+      "/about#site",
+    ]);
+    expect(SITE_DATA.aboutMe.links.map((link) => link.href)).toEqual([
+      "/about#me",
+      "/works",
+    ]);
+  });
+});
