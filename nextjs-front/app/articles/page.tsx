@@ -4,6 +4,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ArticleSortSwitch from "../components/ArticleSortSwitch";
 import { VerticalArticleCard } from "../components/ArticleCard";
+import { SITE_DATA } from "@/app/constants/siteData";
 import { fetchArticles, toSortOrder } from "@/app/lib/articles";
 
 export const metadata: Metadata = {
@@ -26,8 +27,15 @@ export default async function ArticlesListPage({
     <>
       <Header />
       <main className="mx-auto h-auto w-full max-w-5xl px-5 pt-8 pb-16 sm:px-4 sm:pb-18">
-        <div className="mb-9 flex flex-col gap-4.5 sm:mb-10 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-3xl font-bold">記事一覧</h1>
+        <div className="mb-9 flex flex-col gap-4.5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3">
+            <h1 className="font-pixel text-3xl leading-tight font-bold">
+              Articles
+            </h1>
+            <p className="text-sm text-gray-700 md:text-base">
+              {SITE_DATA.articles.lead}
+            </p>
+          </div>
           <ArticleSortSwitch current={currentSort} />
         </div>
 
