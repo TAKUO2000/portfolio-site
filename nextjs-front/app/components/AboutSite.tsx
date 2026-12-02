@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import WindowTitleBar from "@/app/components/ui/WindowTitleBar";
 
 interface AboutSiteProps {
@@ -9,6 +10,8 @@ interface AboutSiteProps {
   iconAlt: string;
   title: string[];
   text: string;
+  /** 説明文の下に並べる、詳しいページへのリンク */
+  links?: readonly { label: string; href: string }[];
 }
 
 /**
@@ -37,6 +40,7 @@ export default function AboutSite({
   iconAlt,
   title,
   text,
+  links = [],
 }: AboutSiteProps) {
   const layout = LAYOUT[about];
 
@@ -77,14 +81,34 @@ export default function AboutSite({
           ))}
         </h2>
 
-        {/*
-          説明文は、どの幅でも左寄せにする（複数行の日本語を右寄せにすると、行の始まりがばらばらで読みにくい）。
-          日本語はほぼ1文字ごとに折り返せるので、文節の切れ目でだけ折り返し（auto-phrase。<html lang="ja"> が要る。
-          対応していないブラウザは今までどおりの折り返し）、最後の行が短くなりすぎないようにする（text-pretty）
-        */}
-        <p className="text-sm leading-[1.75] text-pretty text-gray-700 [grid-area:text] [word-break:auto-phrase] md:self-start md:text-base">
-          {text}
-        </p>
+        <div className="flex flex-col gap-5 [grid-area:text] md:self-start">
+          {/*
+            説明文は、どの幅でも左寄せにする（複数行の日本語を右寄せにすると、行の始まりがばらばらで読みにくい）。
+            日本語はほぼ1文字ごとに折り返せるので、文節の切れ目でだけ折り返し（auto-phrase。<html lang="ja"> が要る。
+            対応していないブラウザは今までどおりの折り返し）、最後の行が短くなりすぎないようにする（text-pretty）
+          */}
+          <p className="text-sm leading-[1.75] text-pretty text-gray-700 [word-break:auto-phrase] md:text-base">
+            {text}
+          </p>
+
+          {/*
+            リンクは文章と同じく左に寄せる。見た目は Top の「最近の投稿」「人気の投稿」のボタンと揃え、大きさだけ小さくする。
+            枠（4px）と影（右下に 8px）は外にはみ出すので、その分だけ内側に寄せ、ボタンの間も空ける
+          */}
+          {links.length > 0 && (
+            <div className="flex flex-wrap gap-x-5 gap-y-5 pt-1 pr-2 pb-2 pl-1">
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="pixel-card pixel-press inline-block bg-foreground px-4 py-1.5 text-sm leading-5 whitespace-nowrap text-white [--pixel-c:var(--color-foreground)]"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
