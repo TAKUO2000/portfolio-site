@@ -1,4 +1,4 @@
-FROM php:8.4.27-fpm
+FROM php:8.4.28-fpm
 
 # mbstring / curl / xml は公式の php イメージに組み込み済みなのでビルド対象から除外している
 RUN apt-get update && apt-get install -y --no-install-recommends \
