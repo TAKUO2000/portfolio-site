@@ -1,27 +1,65 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ArticleSortSwitch from "../components/ArticleSortSwitch";
 import { VerticalArticleCard } from "../components/ArticleCard";
 import { SITE_DATA } from "@/app/constants/siteData";
-import { fetchArticles, toSortOrder } from "@/app/lib/articles";
+import Pagination from "../components/ui/Pagination";
+import {
+  ARTICLES_PER_PAGE,
+  fetchArticles,
+  toArticlesHref,
+  toPageNumber,
+  toSortOrder,
+} from "@/app/lib/articles";
 
-export const metadata: Metadata = {
-  title: "記事一覧",
-  // 並び順（?sort=）が違っても載っている記事は同じなので、検索エンジンには /articles を正のURLとして伝える
-  alternates: { canonical: "/articles" },
+type ArticlesListPageProps = {
+  searchParams: Promise<{ sort?: string | string[]; page?: string | string[] }>;
 };
+
+export async function generateMetadata({
+  searchParams,
+}: ArticlesListPageProps): Promise<Metadata> {
+  const page = toPageNumber((await searchParams).page);
+
+  // ページとして読めない値は、本体が404にする。正のURLは無いので canonical を付けない
+  if (page === null) {
+    return { title: "記事一覧" };
+  }
+
+  return {
+    // 2ページ目以降は、検索結果に同じ title が並ばないようにページを添える
+    title: page === 1 ? "記事一覧" : `記事一覧（${page}ページ目）`,
+    // ページごとに載っている記事が違うので、正のURLもページごとにする（1ページ目は ?page=1 を付けない）。
+    // 並び順（?sort=）は入れない。並べ方が違うだけで、すべてのページを合わせれば載る記事は同じなので、
+    // 新着順のページを正とする
+    alternates: { canonical: toArticlesHref({ page }) },
+  };
+}
 
 export default async function ArticlesListPage({
   searchParams,
-}: {
-  searchParams: Promise<{ sort?: string }>;
-}) {
-  const { sort } = await searchParams;
+}: ArticlesListPageProps) {
+  const { sort, page } = await searchParams;
   const currentSort = toSortOrder(sort);
+  const currentPage = toPageNumber(page);
 
-  const articles = (await fetchArticles({ sort: currentSort })).data;
+  if (currentPage === null) {
+    notFound();
+  }
+
+  const { data: articles, meta } = await fetchArticles({
+    sort: currentSort,
+    perPage: ARTICLES_PER_PAGE,
+    page: currentPage,
+  });
+
+  // 最後のページより先（?page=999）は404にする。記事が1件も無いときも last_page は1なので、1ページ目は通る
+  if (currentPage > meta.last_page) {
+    notFound();
+  }
 
   return (
     <>
@@ -57,6 +95,19 @@ export default async function ArticlesListPage({
             />
           ))}
         </div>
+
+        {/* 1ページに収まるときは出さない */}
+        {meta.last_page > 1 && (
+          <div className="mt-10 sm:mt-12">
+            <Pagination
+              currentPage={currentPage}
+              lastPage={meta.last_page}
+              hrefFor={(target) =>
+                toArticlesHref({ sort: currentSort, page: target })
+              }
+            />
+          </div>
+        )}
       </main>
       <Footer />
     </>

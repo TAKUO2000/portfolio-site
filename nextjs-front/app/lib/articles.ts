@@ -24,9 +24,48 @@ const ARTICLES_REVALIDATE_SECONDS = 3600;
 /** 全件を取るときの1ページの件数。APIが受け付ける上限（IndexArticleRequestのper_page） */
 const ARTICLES_MAX_PER_PAGE = 100;
 
+/** 記事一覧（/articles）の1ページに並べる件数 */
+export const ARTICLES_PER_PAGE = 15;
+
 /** クエリ文字列など外から来た値をsortに落とす。未知の値は既定のlatestにする */
-export function toSortOrder(value: string | undefined): SortOrder {
+export function toSortOrder(value: string | string[] | undefined): SortOrder {
   return value === "popular" ? "popular" : "latest";
+}
+
+/**
+ * クエリ文字列の page をページ番号に落とす。指定が無ければ1ページ目。
+ *
+ * 1以上の整数として読めない値（abc、0、-1、1.5、02、?page=1&page=2）は null を返す。
+ * 呼ぶ側で404にする。1ページ目に寄せると、同じ内容が別のURLでも出てしまう。
+ */
+export function toPageNumber(
+  value: string | string[] | undefined,
+): number | null {
+  if (value === undefined) return 1;
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) return null;
+
+  const page = Number(value);
+  // 桁が多すぎる値は、APIの検証（integer）で弾かれてエラー画面になるので、ここで止める
+  return Number.isSafeInteger(page) ? page : null;
+}
+
+/**
+ * 記事一覧のURLを作る。既定の値（新着順・1ページ目）はクエリに付けない。
+ * 同じ内容のページが、クエリの有無で別のURLにならないようにする。
+ */
+export function toArticlesHref({
+  sort = "latest",
+  page = 1,
+}: {
+  sort?: SortOrder;
+  page?: number;
+}): string {
+  const params = new URLSearchParams();
+  if (sort !== "latest") params.set("sort", sort);
+  if (page > 1) params.set("page", String(page));
+
+  const query = params.toString();
+  return query === "" ? "/articles" : `/articles?${query}`;
 }
 
 /**
