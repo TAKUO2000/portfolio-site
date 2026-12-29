@@ -1,4 +1,4 @@
-# PR の自動レビュー。develop 向けの PR が作られたとき・push されたときに、差分だけをレビューして PR に投稿する
+# PR の自動レビュー。develop と iss205_user_posts 向けの PR が作られたとき・push されたときに、差分だけをレビューして PR に投稿する
 name: Claude Code Review
 
 on:
@@ -6,6 +6,8 @@ on:
     types: [opened, synchronize]
     branches:
       - develop
+      # #205（コメント・掲示板・ポリシー）をまとめるブランチ。develop に入れ終わったら消す
+      - iss205_user_posts
 
 # 同じ PR に続けて push したときは、古いレビューを止めて、新しいコミットのレビューだけを残す
 concurrency:

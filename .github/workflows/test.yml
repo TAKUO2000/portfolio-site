@@ -4,7 +4,8 @@ name: Test backend
 
 on:
   pull_request:
-    branches: [develop, main]
+    # iss205_user_posts は #205（コメント・掲示板・ポリシー）をまとめるブランチ。develop に入れ終わったら消す
+    branches: [develop, main, iss205_user_posts]
     paths:
       - laravel-back/**
       - .github/workflows/test.yml
