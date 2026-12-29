@@ -1,10 +1,9 @@
-# バックエンドのテスト（Pest）。PR のたびに流し、デプロイのワークフロー（deploy.yml）からも呼び出して、
+# バックエンドのテスト（Pest）。PR のたびに（マージ先のブランチは問わない）流し、デプロイのワークフロー（deploy.yml）からも呼び出して、
 # テストが通ったコミットだけをデプロイする
 name: Test backend
 
 on:
   pull_request:
-    branches: [develop, main]
     paths:
       - laravel-back/**
       - .github/workflows/test.yml
