@@ -1,13 +1,13 @@
-# PR の自動レビュー。develop と iss205_user_posts 向けの PR が作られたとき・push されたときに、差分だけをレビューして PR に投稿する
+# PR の自動レビュー。PR が作られたとき・push されたときに、差分だけをレビューして PR に投稿する。
+# 親 issue のブランチなど、develop 以外に向けた PR も対象にする
 name: Claude Code Review
 
 on:
   pull_request:
     types: [opened, synchronize]
-    branches:
-      - develop
-      # #205（コメント・掲示板・ポリシー）をまとめるブランチ。develop に入れ終わったら消す
-      - iss205_user_posts
+    # main 向けは、レビュー済みの変更をまとめて出す PR なので除く
+    branches-ignore:
+      - main
 
 # 同じ PR に続けて push したときは、古いレビューを止めて、新しいコミットのレビューだけを残す
 concurrency:
