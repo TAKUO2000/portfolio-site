@@ -7,7 +7,10 @@ import { scrollToHeading } from "@/app/lib/scrollToHeading";
 export interface TocGroup {
   id: string;
   label: string;
-  items: { id: string; label: string }[];
+  /** セクションの中の小見出し。無いとき（ポリシーなど）は、セクションだけを小さい四角で並べる */
+  items?: { id: string; label: string }[];
+  /** xl未満の目次で、四角の代わりに添える番号（「01」など）。小見出しが無いときだけ使う */
+  number?: string;
 }
 
 /** 見出しの上端がこの位置（画面の上から px）より上に来たら、その見出しを「読んでいるところ」にする */
@@ -63,7 +66,7 @@ function useActiveId(ids: string[]): string {
   return activeId;
 }
 
-interface AboutTocProps {
+interface PageTocProps {
   groups: TocGroup[];
 }
 
@@ -73,10 +76,10 @@ interface AboutTocProps {
  *
  * 置き場所（親の relative の右端）と、xl未満で隠すのは、呼ぶ側の className で決める
  */
-export function AboutTocRail({ groups }: AboutTocProps) {
+export function PageTocRail({ groups }: PageTocProps) {
   const items = groups.flatMap((group) => [
-    { id: group.id, label: group.label, isGroup: true },
-    ...group.items.map((item) => ({ ...item, isGroup: false })),
+    { id: group.id, label: group.label, isGroup: Boolean(group.items) },
+    ...(group.items ?? []).map((item) => ({ ...item, isGroup: false })),
   ]);
   const activeId = useActiveId(items.map((item) => item.id));
 
@@ -131,7 +134,7 @@ export function AboutTocRail({ groups }: AboutTocProps) {
  * xl未満の目次。本文の上に、開け閉めできるウィンドウで置く（初めは開いておく）。
  * 指で押しやすいよう、リンクの高さは 44px にする
  */
-export function AboutTocBox({ groups }: AboutTocProps) {
+export function PageTocBox({ groups }: PageTocProps) {
   return (
     <details
       open
@@ -159,38 +162,58 @@ export function AboutTocBox({ groups }: AboutTocProps) {
       </summary>
       <nav aria-label="このページの目次">
         <ol className="px-4 pt-2 pb-2.5">
-          {groups.map((group) => (
-            <li
-              key={group.id}
-              className="not-first:mt-1.5 not-first:border-t-2 not-first:border-dotted not-first:border-gray-300 not-first:pt-1.5"
-            >
-              <a
-                href={`#${group.id}`}
-                onClick={scrollToHeading}
-                className="flex min-h-11 items-center gap-2.5 text-[15px] font-bold hover:underline"
+          {groups.map((group) =>
+            group.items ? (
+              <li
+                key={group.id}
+                className="not-first:mt-1.5 not-first:border-t-2 not-first:border-dotted not-first:border-gray-300 not-first:pt-1.5"
               >
-                <span aria-hidden="true" className="size-2.5 bg-foreground" />
-                {group.label}
-              </a>
-              <ul className="pl-5">
-                {group.items.map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      onClick={scrollToHeading}
-                      className="flex min-h-11 items-center gap-2.5 text-sm text-gray-600 hover:underline"
+                <a
+                  href={`#${group.id}`}
+                  onClick={scrollToHeading}
+                  className="flex min-h-11 items-center gap-2.5 text-[15px] font-bold hover:underline"
+                >
+                  <span aria-hidden="true" className="size-2.5 bg-foreground" />
+                  {group.label}
+                </a>
+                <ul className="pl-5">
+                  {group.items.map((item) => (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.id}`}
+                        onClick={scrollToHeading}
+                        className="flex min-h-11 items-center gap-2.5 text-sm text-gray-600 hover:underline"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="size-1.5 bg-[#c9bfae]"
+                        />
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li key={group.id}>
+                <a
+                  href={`#${group.id}`}
+                  onClick={scrollToHeading}
+                  className="flex min-h-11 items-center gap-3 text-sm hover:underline"
+                >
+                  {group.number && (
+                    <span
+                      aria-hidden="true"
+                      className="font-pixel text-xs text-[#7a6348]"
                     >
-                      <span
-                        aria-hidden="true"
-                        className="size-1.5 bg-[#c9bfae]"
-                      />
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
+                      {group.number}
+                    </span>
+                  )}
+                  {group.label}
+                </a>
+              </li>
+            ),
+          )}
         </ol>
       </nav>
     </details>
