@@ -31,4 +31,13 @@ describe("Footer", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
+
+  it.each([
+    ["プライバシーポリシー", "/privacy"],
+    ["利用規約", "/terms"],
+  ])("%s のページへのリンクを出す", (name, href) => {
+    render(<Footer />);
+
+    expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
+  });
 });

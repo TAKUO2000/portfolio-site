@@ -273,9 +273,29 @@ export const SITE_DATA = {
     ] satisfies CareerItem[],
   },
 
+  // プライバシーポリシー（/privacy）と利用規約（/terms）。本文は、それぞれの page.tsx に書いている
+  policies: {
+    /** 制定日（「2027年1月10日」のように書く）。公開する日に入れる。null の間は出さない */
+    enactedOn: null as string | null,
+    privacy: {
+      title: "プライバシーポリシー",
+      titleEn: "Privacy Policy",
+      lead: "TAKUO_Log（このサイト）が、どんな情報を受け取り、何に使うかをまとめたページです。",
+    },
+    terms: {
+      title: "利用規約",
+      titleEn: "Terms of Use",
+      lead: "TAKUO_Log（このサイト）を使うときの決まりです。会員登録をした時点で、この内容に同意したものとします。",
+    },
+  },
+
   footer: {
     name: "TAKUO2000",
     email: "contact@takuosblog.com",
+    links: [
+      { label: "プライバシーポリシー", href: "/privacy" },
+      { label: "利用規約", href: "/terms" },
+    ],
     accounts: FOOTER_ACCOUNTS,
   },
 };

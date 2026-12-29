@@ -1,4 +1,5 @@
 import type { FC, SVGProps } from "react";
+import Link from "next/link";
 import X from "@/public/X.svg";
 import Qiita from "@/public/Qiita.svg";
 import GitHub from "@/public/GitHub.svg";
@@ -15,10 +16,10 @@ const ICON_MAP: Record<
 };
 
 export default function Footer() {
-  const { name, email, accounts } = SITE_DATA.footer;
+  const { name, email, accounts, links } = SITE_DATA.footer;
 
   return (
-    <footer className="relative bg-foreground text-white py-16 px-6">
+    <footer className="relative bg-foreground text-white pt-16 pb-8 px-6 md:pb-10">
       {/* 境目のディザ模様。高さを持たせず、上にある内容の下端に重ねる */}
       <div
         aria-hidden="true"
@@ -59,6 +60,25 @@ export default function Footer() {
             );
           })}
         </div>
+
+        <div
+          aria-hidden="true"
+          className="mt-12 mb-3 h-1 bg-[repeating-linear-gradient(90deg,var(--color-gray-600)_0_4px,transparent_4px_8px)] md:mb-4"
+        />
+        <nav
+          aria-label="サイトの案内"
+          className="flex flex-wrap gap-x-6 md:gap-x-8"
+        >
+          {links.map(({ label, href }) => (
+            <Link
+              key={href}
+              href={href}
+              className="text-sm leading-11 hover:underline"
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </footer>
   );

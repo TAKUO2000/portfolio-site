@@ -5,10 +5,14 @@ import Header from "@/app/components/Header";
 import JsonLd from "@/app/components/JsonLd";
 import NumberedHeading from "@/app/components/ui/NumberedHeading";
 import OutlineLink from "@/app/components/ui/OutlineLink";
+import {
+  PageTocBox,
+  PageTocRail,
+  type TocGroup,
+} from "@/app/components/ui/PageToc";
 import TagBox from "@/app/components/ui/TagBox";
 import { SITE_DATA } from "@/app/constants/siteData";
 import { getSiteUrl } from "@/app/lib/site";
-import { AboutTocBox, AboutTocRail, type TocGroup } from "./AboutToc";
 import {
   CareerTimeline,
   CategoryList,
@@ -77,7 +81,7 @@ export default function AboutPage() {
         {/* xl以上は、本文の右の空きに目次を置き、スクロールしても画面に残す */}
         <div className="pointer-events-none absolute inset-y-0 right-6 hidden w-43 xl:block">
           <div className="pointer-events-auto sticky top-24 mt-35">
-            <AboutTocRail groups={TOC_GROUPS} />
+            <PageTocRail groups={TOC_GROUPS} />
           </div>
         </div>
 
@@ -93,7 +97,7 @@ export default function AboutPage() {
 
           {/* xl未満は、本文の上に開け閉めできる目次を置く */}
           <div className="mb-14 xl:hidden">
-            <AboutTocBox groups={TOC_GROUPS} />
+            <PageTocBox groups={TOC_GROUPS} />
           </div>
 
           <div className="flex flex-col gap-20 md:gap-28">
