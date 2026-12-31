@@ -36,5 +36,13 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('minute:' . $request->ip()),
             Limit::perDay(20)->by('day:' . $request->ip()),
         ]);
+
+        // コメントと返信の投稿（合わせて数える）。ログインが要るので、ユーザーごとに数える
+        RateLimiter::for('comments', fn (Request $request) => [
+            Limit::perMinute(5)->by('minute:' . $request->user()->id),
+            Limit::perDay(50)->by('day:' . $request->user()->id),
+        ]);
+        // コメントの編集と削除。何件かを続けて直したり消したりできるよう、投稿より緩くする
+        RateLimiter::for('comment-changes', fn (Request $request) => Limit::perMinute(30)->by($request->user()->id));
     }
 }
