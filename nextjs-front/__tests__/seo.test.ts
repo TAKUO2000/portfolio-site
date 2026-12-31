@@ -74,7 +74,7 @@ describe("sitemap.xml", () => {
     return fetchMock;
   }
 
-  it("トップ・記事一覧・Works・About・ポリシー・規約と、APIの全ページの公開記事を載せる", async () => {
+  it("トップ・記事一覧・Works・About・Contact・ポリシー・規約と、APIの全ページの公開記事を載せる", async () => {
     vi.stubEnv("SITE_URL", "https://takuosblog.com");
     const fetchMock = stubArticlePages([
       [{ id: 3, updated_at: "2026-11-01T00:00:00.000000Z" }],
@@ -94,6 +94,7 @@ describe("sitemap.xml", () => {
       // 中身をコードに書いているページは、更新日を持たない
       { url: "https://takuosblog.com/works" },
       { url: "https://takuosblog.com/about" },
+      { url: "https://takuosblog.com/contact" },
       { url: "https://takuosblog.com/privacy" },
       { url: "https://takuosblog.com/terms" },
       {
@@ -117,6 +118,7 @@ describe("sitemap.xml", () => {
       { url: "https://takuosblog.com/articles", lastModified: undefined },
       { url: "https://takuosblog.com/works" },
       { url: "https://takuosblog.com/about" },
+      { url: "https://takuosblog.com/contact" },
       { url: "https://takuosblog.com/privacy" },
       { url: "https://takuosblog.com/terms" },
     ]);

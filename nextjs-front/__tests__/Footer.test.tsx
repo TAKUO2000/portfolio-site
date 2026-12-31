@@ -33,6 +33,7 @@ describe("Footer", () => {
   });
 
   it.each([
+    ["お問い合わせ", "/contact"],
     ["プライバシーポリシー", "/privacy"],
     ["利用規約", "/terms"],
   ])("%s のページへのリンクを出す", (name, href) => {
