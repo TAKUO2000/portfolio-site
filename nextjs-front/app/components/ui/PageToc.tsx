@@ -74,7 +74,8 @@ interface PageTocProps {
  * xl以上の目次。本文の右の空きに置き、スクロールしても画面に残す。
  * セクションは大きい四角、その中の見出しは小さい四角をドットの点線でつなぎ、読んでいる見出しに枠を付ける。
  *
- * 置き場所（親の relative の右端）と、xl未満で隠すのは、呼ぶ側の className で決める
+ * 親の main に relative が要る。下の端は、本文の下の余白（pb-26）と同じだけ空ける。
+ * main の下の端まで下がれるようにすると、最後の項目がフッターの境目の模様に隠れる
  */
 export function PageTocRail({ groups }: PageTocProps) {
   const items = groups.flatMap((group) => [
@@ -84,49 +85,53 @@ export function PageTocRail({ groups }: PageTocProps) {
   const activeId = useActiveId(items.map((item) => item.id));
 
   return (
-    <nav aria-label="このページの目次">
-      <p className="mb-2.5 font-pixel text-xs tracking-widest text-gray-600 uppercase">
-        Contents
-      </p>
-      <div className="relative">
-        {/* 四角をつなぐ点線。最初と最後の四角の中心の間に引く */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-y-4.5 left-1 w-1 bg-[repeating-linear-gradient(180deg,#c9bfae_0_4px,transparent_4px_8px)]"
-        />
-        <ol className="relative">
-          {items.map((item) => {
-            const isActive = item.id === activeId;
-            return (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  onClick={scrollToHeading}
-                  aria-current={isActive ? "location" : undefined}
-                  className={`flex min-h-9 items-center gap-3 hover:underline ${
-                    item.isGroup ? "text-sm font-bold" : "text-[13px]"
-                  } ${item.isGroup || isActive ? "text-foreground" : "text-gray-600"} ${
-                    isActive ? "font-bold" : ""
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`shrink-0 ${
-                      item.isGroup ? "size-3" : "mx-0.5 size-2"
-                    } ${item.isGroup || isActive ? "bg-foreground" : "bg-[#c9bfae]"} ${
-                      isActive
-                        ? "shadow-[0_0_0_3px_var(--color-background),0_0_0_5px_var(--color-foreground)]"
-                        : ""
-                    }`}
-                  />
-                  {item.label}
-                </a>
-              </li>
-            );
-          })}
-        </ol>
+    <div className="pointer-events-none absolute top-0 right-6 bottom-26 hidden w-43 xl:block">
+      <div className="pointer-events-auto sticky top-24 mt-35">
+        <nav aria-label="このページの目次">
+          <p className="mb-2.5 font-pixel text-xs tracking-widest text-gray-600 uppercase">
+            Contents
+          </p>
+          <div className="relative">
+            {/* 四角をつなぐ点線。最初と最後の四角の中心の間に引く */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-4.5 left-1 w-1 bg-[repeating-linear-gradient(180deg,#c9bfae_0_4px,transparent_4px_8px)]"
+            />
+            <ol className="relative">
+              {items.map((item) => {
+                const isActive = item.id === activeId;
+                return (
+                  <li key={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      onClick={scrollToHeading}
+                      aria-current={isActive ? "location" : undefined}
+                      className={`flex min-h-9 items-center gap-3 hover:underline ${
+                        item.isGroup ? "text-sm font-bold" : "text-[13px]"
+                      } ${item.isGroup || isActive ? "text-foreground" : "text-gray-600"} ${
+                        isActive ? "font-bold" : ""
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`shrink-0 ${
+                          item.isGroup ? "size-3" : "mx-0.5 size-2"
+                        } ${item.isGroup || isActive ? "bg-foreground" : "bg-[#c9bfae]"} ${
+                          isActive
+                            ? "shadow-[0_0_0_3px_var(--color-background),0_0_0_5px_var(--color-foreground)]"
+                            : ""
+                        }`}
+                      />
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </nav>
       </div>
-    </nav>
+    </div>
   );
 }
 

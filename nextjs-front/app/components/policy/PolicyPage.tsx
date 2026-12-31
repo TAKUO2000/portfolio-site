@@ -55,12 +55,7 @@ export default function PolicyPage({
     <>
       <Header />
       <main className="relative w-full">
-        {/* xl以上は、本文の右の空きに目次を置き、スクロールしても画面に残す */}
-        <div className="pointer-events-none absolute inset-y-0 right-6 hidden w-43 xl:block">
-          <div className="pointer-events-auto sticky top-24 mt-35">
-            <PageTocRail groups={tocGroups} />
-          </div>
-        </div>
+        <PageTocRail groups={tocGroups} />
 
         <div className="mx-auto max-w-188 px-5 pt-8 pb-18 md:px-6 md:pb-26">
           <h1 className="text-2xl leading-tight font-bold md:text-3xl">
