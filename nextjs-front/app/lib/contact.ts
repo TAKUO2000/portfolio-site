@@ -96,7 +96,14 @@ export async function sendContact(
         "X-Requested-With": "XMLHttpRequest",
         "X-XSRF-TOKEN": xsrfToken,
       },
-      body: JSON.stringify({ ...input, website }),
+      // 確かめた値（validateContact）と同じく、前後の空白を除いて送る
+      body: JSON.stringify({
+        name: input.name.trim(),
+        email: input.email.trim(),
+        subject: input.subject.trim(),
+        body: input.body.trim(),
+        website,
+      }),
     });
   } catch {
     throw new ContactSendError(SEND_FAILED_MESSAGE);

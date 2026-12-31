@@ -78,6 +78,18 @@ describe("Contact のページ", () => {
     expect(init.headers).toMatchObject({ "X-XSRF-TOKEN": "token" });
   });
 
+  it("前後の空白は、除いてから送る", async () => {
+    const api = stubApi(noContent);
+    fill({ ...VALID, 名前: " 山田 太郎　", 内容: "\n質問です。\n\n" });
+    submit();
+
+    await screen.findByText("送信しました");
+    expect(JSON.parse(api.contactCalls()[0][1]!.body as string)).toMatchObject({
+      name: "山田 太郎",
+      body: "質問です。",
+    });
+  });
+
   it("空のまま送ると、送らずに誤りを出し、最初の誤りの欄へ移る", () => {
     const api = stubApi(noContent);
     submit();
