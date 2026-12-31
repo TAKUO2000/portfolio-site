@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { API_BASE_URL, getApiErrorMessage, getCsrfToken } from "../authClient";
 import AuthPage from "@/app/auth/AuthPage";
+import { getReturnPath } from "@/app/lib/returnPath";
 import {
   AUTH_ERROR,
   AUTH_FORM,
@@ -53,7 +54,7 @@ export default function SignIn() {
         return;
       }
 
-      router.push("/");
+      router.push(getReturnPath(window.location.search));
       router.refresh();
     } catch (error) {
       setErrorMessage(
