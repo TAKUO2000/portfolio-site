@@ -74,6 +74,21 @@ export interface ArticleDetail {
   images: ArticleImage[];
 }
 
+/** 記事のコメントと、その返信 */
+export interface Comment {
+  id: number;
+  /** 返信のときは、返信先のコメントの id */
+  parent_id: number | null;
+  body: string;
+  /** 退会した人は null */
+  user: Pick<User, "id" | "name"> | null;
+  created_at: string;
+  /** 本文を編集した日時。編集していなければ null */
+  edited_at: string | null;
+  /** 古い順の返信。返信には返信が付かないので、返信自身は持たない */
+  replies?: Comment[];
+}
+
 /** 記事管理画面の一覧APIが返す記事。下書きも含み、本文は含まれない */
 export interface MyArticle {
   id: number;

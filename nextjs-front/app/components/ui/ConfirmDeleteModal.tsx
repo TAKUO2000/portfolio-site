@@ -11,6 +11,9 @@ interface ConfirmDeleteModalProps {
   isDeleting: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  heading?: string;
+  /** 削除対象の下に出す注意書き */
+  children?: React.ReactNode;
 }
 
 /**
@@ -24,6 +27,8 @@ export default function ConfirmDeleteModal({
   isDeleting,
   onConfirm,
   onCancel,
+  heading = "記事を削除しますか？",
+  children,
 }: ConfirmDeleteModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isOpen = targetTitle !== null;
@@ -51,11 +56,12 @@ export default function ConfirmDeleteModal({
       <WindowTitleBar />
       <div className="p-6">
         <h2 id="confirm-delete-title" className="text-lg font-bold">
-          記事を削除しますか？
+          {heading}
         </h2>
-        <p className="mt-3 bg-gray-50 px-3 py-2 text-sm break-words text-gray-700">
+        <p className="mt-3 line-clamp-5 bg-gray-50 px-3 py-2 text-sm break-words text-gray-700">
           {targetTitle}
         </p>
+        {children}
 
         <div className="mt-6 flex justify-end gap-4">
           <NormalButton

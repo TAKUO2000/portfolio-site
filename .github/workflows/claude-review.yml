@@ -1,11 +1,13 @@
-# PR の自動レビュー。develop 向けの PR が作られたとき・push されたときに、差分だけをレビューして PR に投稿する
+# PR の自動レビュー。PR が作られたとき・push されたときに、差分だけをレビューして PR に投稿する。
+# 親 issue のブランチなど、develop 以外に向けた PR も対象にする
 name: Claude Code Review
 
 on:
   pull_request:
     types: [opened, synchronize]
-    branches:
-      - develop
+    # main 向けは、レビュー済みの変更をまとめて出す PR なので除く
+    branches-ignore:
+      - main
 
 # 同じ PR に続けて push したときは、古いレビューを止めて、新しいコミットのレビューだけを残す
 concurrency:
@@ -80,7 +82,7 @@ jobs:
 
           echo "スレッド: $(wc -l < .review-context/threads.jsonl) 件、会話のコメント: $(wc -l < .review-context/comments.jsonl) 件"
 
-      - uses: anthropics/claude-code-action@eb56b6666facdbd501035f4a0269d8caee2e7a8b # v1.0.289
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         id: review
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

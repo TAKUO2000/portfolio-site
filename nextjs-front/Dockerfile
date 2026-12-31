@@ -1,4 +1,4 @@
-FROM node:24.22.2-slim
+FROM node:24.22.3-slim
 
 # 任意のUIDで実行してもnpmがキャッシュを書けるようにHOMEを固定する
 ENV HOME=/tmp

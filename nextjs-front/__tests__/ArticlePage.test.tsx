@@ -21,9 +21,12 @@ const ARTICLE: ArticleDetail = {
 vi.mock("@/app/lib/articles", () => ({
   fetchArticle: vi.fn(async () => ARTICLE),
 }));
-// 構造化データだけを確かめるので、本文・目次・ヘッダー・フッターは描かない
+// 構造化データだけを確かめるので、本文・目次・コメント・ヘッダー・フッターは描かない
 vi.mock("react-markdown", () => ({ default: () => null }));
 vi.mock("@/app/components/ui/ArticleSidebar", () => ({ default: () => null }));
+vi.mock("@/app/components/comments/CommentSection", () => ({
+  default: () => null,
+}));
 vi.mock("@/app/components/Header", () => ({ default: () => null }));
 vi.mock("@/app/components/Footer", () => ({ default: () => null }));
 // vitestではSVGRが効かずSVGがURL文字列になるため、空のコンポーネントに置き換える

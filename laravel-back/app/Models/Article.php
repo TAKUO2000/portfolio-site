@@ -48,6 +48,11 @@ class Article extends Model
         return $this->hasMany(Reaction::class);
     }
 
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
     public function headerImage(): HasOne
     {
         return $this->hasOne(ArticleImage::class)->where('type', 'header');

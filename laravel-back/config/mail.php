@@ -115,4 +115,7 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // 運営者への知らせの宛先。問い合わせ（App\Mail\ContactReceived）とコメント（App\Mail\CommentPosted）
+    'contact_to' => env('MAIL_CONTACT_TO', 'contact@takuosblog.com'),
+
 ];
