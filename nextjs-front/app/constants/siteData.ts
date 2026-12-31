@@ -282,8 +282,8 @@ export const SITE_DATA = {
 
   // プライバシーポリシー（/privacy）と利用規約（/terms）。本文は、それぞれの page.tsx に書いている
   policies: {
-    /** 制定日（「2027年1月10日」のように書く）。公開する日に入れる。null の間は出さない */
-    enactedOn: null as string | null,
+    /** 制定日。規約を最初に公開した日で、文面を直しても変えない。null なら出さない */
+    enactedOn: "2026年12月31日" as string | null,
     privacy: {
       title: "プライバシーポリシー",
       titleEn: "Privacy Policy",
