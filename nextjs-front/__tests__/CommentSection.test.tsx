@@ -278,6 +278,62 @@ describe("投稿", () => {
     expect(count()).toBe("4件");
   });
 
+  it("続きが多いときは5ページまで読み込み、残りは「続きのコメントを見る」で読める", async () => {
+    // 1ページに1件ずつ、id 1〜10 のコメントがある記事
+    const handlers: Record<string, Handler> = {
+      [LIST]: list([comment(1)], 10, 1),
+      [POST]: () => ({
+        status: 201,
+        json: { data: comment(99, { user: ME, body: "最後" }) },
+      }),
+    };
+    for (let id = 1; id < 10; id++) {
+      handlers[`${LIST}?after=${id}`] = list([comment(id + 1)], 11, id + 1);
+    }
+    const calls = stubApi(handlers);
+    await renderSection();
+    type("コメントを書く", "最後");
+    click("投稿する");
+
+    const more = await screen.findByRole("button", {
+      name: "続きのコメントを見る（あと4件）",
+    });
+    expect(calls.filter((c) => c.key.includes("?after="))).toHaveLength(5);
+    expect(screen.getByText("最後")).toBeTruthy();
+
+    fireEvent.click(more);
+    await screen.findByText("コメント7");
+    expect(calls.at(-1)!.key).toBe(`${LIST}?after=6`);
+    // 投稿したコメントは、あとから読み込んだものより下に並ぶ
+    expect(screen.getAllByRole("article").at(-1)!.textContent).toContain(
+      "最後",
+    );
+  });
+
+  it("続きを読み込めなくても、投稿はできたことにする", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    stubApi({
+      [LIST]: list([comment(1)], 3, 1),
+      [POST]: () => ({
+        status: 201,
+        json: { data: comment(9, { user: ME, body: "最後" }) },
+      }),
+      [`${LIST}?after=1`]: () => ({ status: 500 }),
+    });
+    await renderSection();
+    type("コメントを書く", "最後");
+    click("投稿する");
+
+    expect(await screen.findByText("コメントを投稿しました。")).toBeTruthy();
+    await waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(
+      await screen.findByRole("button", {
+        name: "続きのコメントを見る（あと2件）",
+      }),
+    ).toBeTruthy();
+    warn.mockRestore();
+  });
+
   it("空・1001文字以上は、送らずに誤りを出す。絵文字は1文字と数える", async () => {
     const calls = stubApi({
       [LIST]: list([]),

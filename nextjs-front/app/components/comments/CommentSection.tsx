@@ -26,6 +26,9 @@ const WHITE_BUTTON =
 const BLACK_LINK =
   "pixel-card pixel-press flex h-11 items-center bg-neutral-950 px-5 text-sm whitespace-nowrap text-white [--pixel-c:var(--color-neutral-950)]";
 
+/** 投稿したあとに、続きを自動で読み込むページ数の上限（1ページ20件） */
+const MAX_PAGES_AFTER_POST = 5;
+
 /** 同じコメントが重ならないようにまとめ、古い順（id の順）に並べる */
 function mergeComments(current: Comment[], incoming: Comment[]): Comment[] {
   const byId = new Map([...current, ...incoming].map((c) => [c.id, c]));
@@ -125,15 +128,22 @@ export default function CommentSection({
     setNotice(nextNotice("success", "コメントを投稿しました。"));
 
     // 新しいコメントは最後に並ぶので、まだ出していない続きがあれば、間が抜けないように読み込む。
-    // 失敗しても投稿はできているので、エラーにはしない（「続きのコメントを見る」が残る）
+    // コメントが多い記事で呼びすぎないよう、回数に上限を付ける（残りは「続きのコメントを見る」で読める）
+    let after = page.nextAfter;
+    if (after === null) return;
+    setIsLoadingMore(true);
     try {
-      let after = page.nextAfter;
-      while (after !== null) {
+      for (let i = 0; after !== null && i < MAX_PAGES_AFTER_POST; i++) {
         const next = await fetchComments(articleId, after);
         appendPage(next);
         after = next.nextAfter;
       }
-    } catch {}
+    } catch (error) {
+      // 投稿はできているので、画面にはエラーを出さない
+      console.warn("続きのコメントを読み込めませんでした。", error);
+    } finally {
+      setIsLoadingMore(false);
+    }
   }
 
   async function handleReply(parent: Comment, body: string) {
