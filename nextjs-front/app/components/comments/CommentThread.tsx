@@ -5,6 +5,9 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 
 import CommentForm from "@/app/components/comments/CommentForm";
+import CommentMenu, {
+  type CommentAction,
+} from "@/app/components/comments/CommentMenu";
 import { formatDateTime } from "@/app/lib/formatDate";
 import type { Comment, User } from "@/app/types/models";
 
@@ -73,12 +76,12 @@ export default function CommentThread({
   };
 
   return (
-    <li className="border-b-2 border-dotted border-gray-300 pt-5 pb-3 md:pt-6 md:pb-4">
+    <li className="border-b-2 border-dotted border-gray-300 py-5 md:py-6">
       <CommentItem comment={comment} {...itemProps} />
       {replies.length > 0 && (
         <ol
           aria-label={`${commentUserName(comment)}さんのコメントへの返信`}
-          className="relative mt-3 flex flex-col gap-3.5 pl-4.5 md:gap-4 md:pl-8"
+          className="relative mt-4 flex flex-col gap-5 pl-4.5 md:pl-8"
         >
           <ReplyRail />
           {replies.map((reply) => (
@@ -91,7 +94,7 @@ export default function CommentThread({
       {replyTarget && writer && (
         <div
           ref={replyFormRef}
-          className="relative mt-4 flex flex-col gap-2.5 pb-1 pl-4.5 md:pl-8"
+          className="relative mt-5 flex flex-col gap-2.5 pl-4.5 md:pl-8"
         >
           <ReplyRail />
           <p className="text-sm font-bold">
@@ -156,6 +159,31 @@ function CommentItem({
   // 編集は本人だけ。削除は、荒らしに対応する管理者もできる（APIの CommentPolicy と同じ）
   const canDelete = isMine || writer?.role === "admin";
 
+  const label = `${name}さんの${isReply ? "返信" : "コメント"}`;
+
+  const actions: CommentAction[] = [
+    {
+      text: "返信",
+      label: `${name}さんに返信`,
+      onSelect: () => onReply(comment),
+    },
+  ];
+  if (isMine) {
+    actions.push({
+      text: "編集",
+      label: "このコメントを編集",
+      onSelect: () => setIsEditing(true),
+    });
+  }
+  if (canDelete) {
+    actions.push({
+      text: "削除",
+      label: "このコメントを削除",
+      onSelect: () => onDelete(comment),
+      isDanger: true,
+    });
+  }
+
   const closeEditor = () => {
     setIsEditing(false);
     elementRef.current?.focus();
@@ -166,7 +194,7 @@ function CommentItem({
       ref={elementRef}
       id={commentElementId(comment.id)}
       tabIndex={-1}
-      aria-label={`${name}さんの${isReply ? "返信" : "コメント"}`}
+      aria-label={label}
       // md未満は、画面の下に固定した目次・いいねのバーに隠れない位置で止める
       className="flex scroll-mt-8 scroll-mb-24 flex-col gap-2 outline-none"
     >
@@ -193,6 +221,11 @@ function CommentItem({
           </time>
           {comment.edited_at && <span>編集済み</span>}
         </div>
+        {writer && !isEditing && (
+          <div className="ml-auto self-start">
+            <CommentMenu label={`${label}の操作`} actions={actions} />
+          </div>
+        )}
       </div>
 
       {isEditing ? (
@@ -208,66 +241,12 @@ function CommentItem({
           onCancel={closeEditor}
         />
       ) : (
-        <>
-          {/* 文字としてそのまま出す（HTML やリンクとして解釈させない）。改行は残す */}
-          <p className="text-[15px] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-gray-800 md:text-base">
-            {comment.body}
-          </p>
-          {writer && (
-            <div className="flex gap-2 text-sm md:gap-3">
-              <TextButton
-                label={`${name}さんに返信`}
-                onClick={() => onReply(comment)}
-              >
-                返信
-              </TextButton>
-              {isMine && (
-                <TextButton
-                  label="このコメントを編集"
-                  onClick={() => setIsEditing(true)}
-                >
-                  編集
-                </TextButton>
-              )}
-              {canDelete && (
-                <TextButton
-                  label="このコメントを削除"
-                  onClick={() => onDelete(comment)}
-                  className="text-red-700"
-                >
-                  削除
-                </TextButton>
-              )}
-            </div>
-          )}
-        </>
+        // 文字としてそのまま出す（HTML やリンクとして解釈させない）。改行は残す
+        <p className="text-[15px] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-gray-800 md:text-base">
+          {comment.body}
+        </p>
       )}
     </article>
-  );
-}
-
-function TextButton({
-  label,
-  onClick,
-  className = "text-gray-700",
-  children,
-}: {
-  /** 同じ文字のボタンが並ぶので、読み上げでは、どのコメントの操作かも伝える */
-  label: string;
-  onClick: () => void;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      // 指で押しやすいよう、md未満は押せる範囲を 44px にする
-      className={`h-11 min-w-11 cursor-pointer text-left underline decoration-gray-400 underline-offset-4 hover:decoration-current md:h-8 ${className}`}
-    >
-      {children}
-    </button>
   );
 }
 

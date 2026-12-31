@@ -107,6 +107,11 @@ const count = () =>
     .textContent!.replace("コメント", "");
 const click = (name: string | RegExp, index = 0) =>
   fireEvent.click(screen.getAllByRole("button", { name })[index]);
+/** 「…」を開いて、その中の操作を選ぶ。owner は「さくらさんのコメント」のように書く */
+const choose = (owner: string, action: string) => {
+  click(`${owner}の操作`);
+  click(action);
+};
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
@@ -421,7 +426,7 @@ describe("返信", () => {
       }),
     });
     await renderSection();
-    click("さくらさんに返信");
+    choose("さくらさんのコメント", "さくらさんに返信");
 
     const textarea = screen.getByLabelText("さくらさんへの返信");
     expect((textarea as HTMLTextAreaElement).value).toBe("");
@@ -438,7 +443,7 @@ describe("返信", () => {
   it("返信への返信には、名前を入れておく", async () => {
     stubApi({ [LIST]: list([thread]) });
     await renderSection();
-    click("TAKUO2000さんに返信");
+    choose("TAKUO2000さんの返信", "TAKUO2000さんに返信");
 
     expect(
       (screen.getByLabelText("TAKUO2000さんへの返信") as HTMLTextAreaElement)
@@ -449,11 +454,11 @@ describe("返信", () => {
   it("書きかけの返信は、ほかの返信ボタンを押しても消えない", async () => {
     stubApi({ [LIST]: list([thread]) });
     await renderSection();
-    click("さくらさんに返信");
+    choose("さくらさんのコメント", "さくらさんに返信");
     // まだ何も書いていなければ、返信先を変える
-    click("TAKUO2000さんに返信");
+    choose("TAKUO2000さんの返信", "TAKUO2000さんに返信");
     type("TAKUO2000さんへの返信", "@TAKUO2000 書きかけ");
-    click("さくらさんに返信");
+    choose("さくらさんのコメント", "さくらさんに返信");
 
     const textarea = screen.getByLabelText("TAKUO2000さんへの返信");
     expect((textarea as HTMLTextAreaElement).value).toBe("@TAKUO2000 書きかけ");
@@ -469,7 +474,7 @@ describe("返信", () => {
       }),
     });
     await renderSection();
-    click("さくらさんに返信");
+    choose("さくらさんのコメント", "さくらさんに返信");
     type("さくらさんへの返信", "a");
     click("返信する");
 
@@ -482,28 +487,57 @@ describe("返信", () => {
 describe("編集と削除", () => {
   const mine = comment(1, { user: ME, replies: [reply(2, 1)] });
 
-  it("自分のコメントにだけ、編集と削除を出す", async () => {
+  /** 「…」を開いたときに並ぶ操作の文字 */
+  const actionsOf = (owner: string) => {
+    const toggle = screen.getByRole("button", { name: `${owner}の操作` });
+    fireEvent.click(toggle);
+    const texts = within(toggle.parentElement!)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent);
+    fireEvent.click(toggle);
+    return texts;
+  };
+
+  it("操作は「…」に畳んでおき、編集と削除は自分のコメントにだけ出す", async () => {
     stubApi({ [LIST]: list([mine]) });
     await renderSection();
 
     expect(
-      screen.getAllByRole("button", { name: "このコメントを編集" }),
-    ).toHaveLength(1);
-    expect(
-      screen.getAllByRole("button", { name: "このコメントを削除" }),
-    ).toHaveLength(1);
+      screen.queryByRole("button", { name: "このコメントを編集" }),
+    ).toBeNull();
+    expect(actionsOf("みかんさんのコメント")).toEqual(["返信", "編集", "削除"]);
+    expect(actionsOf("さくらさんの返信")).toEqual(["返信"]);
   });
 
   it("管理者は、他人のコメントを削除できるが、編集はできない", async () => {
     stubApi({ [LIST]: list([mine]) });
     await renderSection({ ...ME, id: 1, role: "admin" });
 
-    expect(
-      screen.queryByRole("button", { name: "このコメントを編集" }),
-    ).toBeNull();
-    expect(
-      screen.getAllByRole("button", { name: "このコメントを削除" }),
-    ).toHaveLength(2);
+    expect(actionsOf("みかんさんのコメント")).toEqual(["返信", "削除"]);
+    expect(actionsOf("さくらさんの返信")).toEqual(["返信", "削除"]);
+  });
+
+  it("「…」は、外側を押す・Esc・フォーカスの移動で閉じる", async () => {
+    stubApi({ [LIST]: list([mine]) });
+    await renderSection();
+    const toggle = screen.getByRole("button", {
+      name: "みかんさんのコメントの操作",
+    });
+    const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
+
+    fireEvent.click(toggle);
+    expect(isOpen()).toBe(true);
+    fireEvent.pointerDown(screen.getByText("コメント1"));
+    expect(isOpen()).toBe(false);
+
+    fireEvent.click(toggle);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(isOpen()).toBe(false);
+    expect(document.activeElement).toBe(toggle);
+
+    fireEvent.click(toggle);
+    fireEvent.focusIn(screen.getByLabelText("コメントを書く"));
+    expect(isOpen()).toBe(false);
   });
 
   it("編集すると、内容が変わり「編集済み」が付く。返信は残る", async () => {
@@ -521,7 +555,7 @@ describe("編集と削除", () => {
       }),
     });
     await renderSection();
-    click("このコメントを編集");
+    choose("みかんさんのコメント", "このコメントを編集");
     expect(
       (screen.getByLabelText("コメントを編集") as HTMLTextAreaElement).value,
     ).toBe("コメント1");
@@ -540,7 +574,7 @@ describe("編集と削除", () => {
   it("編集をやめると、元の内容に戻る", async () => {
     stubApi({ [LIST]: list([mine]) });
     await renderSection();
-    click("このコメントを編集");
+    choose("みかんさんのコメント", "このコメントを編集");
     type("コメントを編集", "途中");
     click("キャンセル");
 
@@ -557,7 +591,7 @@ describe("編集と削除", () => {
       "DELETE /api/comments/1": () => ({ status: 204 }),
     });
     await renderSection();
-    click("このコメントを削除");
+    choose("みかんさんのコメント", "このコメントを削除");
 
     const dialog = screen.getByRole("dialog");
     expect(dialog.textContent).toContain("コメントを削除しますか？");
@@ -576,7 +610,7 @@ describe("編集と削除", () => {
       "DELETE /api/comments/2": () => ({ status: 204 }),
     });
     await renderSection();
-    click("このコメントを削除");
+    choose("みかんさんの返信", "このコメントを削除");
 
     const dialog = screen.getByRole("dialog");
     expect(dialog.textContent).toContain("返信を削除しますか？");
@@ -595,7 +629,7 @@ describe("編集と削除", () => {
     });
     await renderSection();
     const remove = () => {
-      click("このコメントを削除");
+      choose("みかんさんのコメント", "このコメントを削除");
       fireEvent.click(
         within(screen.getByRole("dialog")).getByRole("button", {
           name: "削除する",
