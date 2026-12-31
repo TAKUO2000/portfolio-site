@@ -513,8 +513,11 @@ class ArticleService
         if (empty($data['sort']) || $data['sort'] === 'latest') {
             $query->orderByDesc('published_at');
         } else if ($data['sort'] === 'popular') {
-            $query->orderByDesc('like_count');
+            $query->orderByDesc('like_count')->orderByDesc('published_at');
         }
+        // いいね数や公開日時が同じ記事でもページをまたいで順序が揺れないよう、idで決着させる
+        // （揺れると、ページ送りで同じ記事が2回出たり、どのページにも出なかったりする）
+        $query->orderByDesc('id');
 
         return $this->withLikeCount($query->with(['user', 'category', 'tags', 'headerImage']))
             ->paginate($data['per_page'] ?? 15);

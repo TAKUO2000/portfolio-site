@@ -1,3 +1,5 @@
 .env
 # 本番（EC2）で docker-compose.prod.yml が読む環境変数。雛形は laravel-back/.env.production.example
 .env.production
+# 記事用の画像と、その元になる HTML（手元だけで持つ）
+docs/articles/

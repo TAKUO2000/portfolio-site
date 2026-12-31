@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fetchArticle, fetchArticles } from "@/app/lib/articles";
+import {
+  fetchArticle,
+  fetchArticles,
+  toArticlesHref,
+  toPageNumber,
+} from "@/app/lib/articles";
 
 const { notFound } = vi.hoisted(() => ({
   notFound: vi.fn(() => {
@@ -75,5 +80,50 @@ describe("fetchArticle", () => {
 
     await expect(fetchArticle("1")).rejects.toThrow("(status: 500)");
     expect(notFound).not.toHaveBeenCalled();
+  });
+});
+
+describe("toPageNumber", () => {
+  it("指定が無ければ1ページ目にする", () => {
+    expect(toPageNumber(undefined)).toBe(1);
+  });
+
+  it("1以上の整数はそのページにする", () => {
+    expect(toPageNumber("1")).toBe(1);
+    expect(toPageNumber("12")).toBe(12);
+  });
+
+  it.each([
+    ["abc"],
+    [""],
+    ["0"],
+    ["-1"],
+    ["1.5"],
+    ["02"],
+    ["2abc"],
+    [" 2"],
+    // APIの検証（integer）を通らない大きさ
+    ["99999999999999999999"],
+  ])("ページとして読めない値（%j）は null にする", (value) => {
+    expect(toPageNumber(value)).toBeNull();
+  });
+
+  it("page が2つ以上付いているときは null にする", () => {
+    expect(toPageNumber(["1", "2"])).toBeNull();
+  });
+});
+
+describe("toArticlesHref", () => {
+  it("既定の値（新着順・1ページ目）はクエリに付けない", () => {
+    expect(toArticlesHref({})).toBe("/articles");
+    expect(toArticlesHref({ sort: "latest", page: 1 })).toBe("/articles");
+  });
+
+  it("並び順とページを付ける", () => {
+    expect(toArticlesHref({ sort: "popular" })).toBe("/articles?sort=popular");
+    expect(toArticlesHref({ page: 2 })).toBe("/articles?page=2");
+    expect(toArticlesHref({ sort: "popular", page: 3 })).toBe(
+      "/articles?sort=popular&page=3",
+    );
   });
 });

@@ -1900,3 +1900,26 @@ test('保存済みのキーは実行時の設定に従った表示用URLにな�
     expect($this->getJson("/api/articles/{$article->id}")->json('data.images.0.url'))
         ->toBe("https://prod-bucket.s3.ap-northeast-1.amazonaws.com/{$key}");
 });
+
+test('いいね数と公開日時が同じ記事が並んでも、ページ送りで重複や抜けが出ない', function (string $sort) {
+    $articles = Article::factory()->count(12)->published('2026-12-01 00:00:00')->create();
+
+    $ids = collect(range(1, 4))->flatMap(
+        fn (int $page) => $this->getJson("/api/articles?sort={$sort}&per_page=3&page={$page}")
+            ->assertOk()
+            ->json('data.*.id')
+    );
+
+    expect($ids->all())->toBe($articles->pluck('id')->sortDesc()->values()->all());
+})->with(['latest', 'popular']);
+
+test('人気順は、いいね数が同じなら公開日時の新しい順に並べる', function () {
+    $old = Article::factory()->published('2026-11-01 00:00:00')->create();
+    $liked = Article::factory()->published('2026-10-01 00:00:00')->create();
+    $new = Article::factory()->published('2026-12-01 00:00:00')->create();
+    $older = Article::factory()->published('2026-09-01 00:00:00')->create();
+    Reaction::create(['user_id' => User::factory()->create()->id, 'article_id' => $liked->id, 'type' => Reaction::TYPE_LIKE]);
+
+    $this->getJson('/api/articles?sort=popular')->assertOk()
+        ->assertJsonPath('data.*.id', [$liked->id, $new->id, $old->id, $older->id]);
+});

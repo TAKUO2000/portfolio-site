@@ -1,5 +1,5 @@
 import NormalButton from "@/app/components/ui/NormalButton";
-import type { SortOrder } from "@/app/lib/articles";
+import { toArticlesHref, type SortOrder } from "@/app/lib/articles";
 
 interface ArticleSortSwitchProps {
   /** 今選ばれている並び順。押されているボタンの色を変えるのに使う */
@@ -16,6 +16,7 @@ const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
  *
  * 並び順はサーバー側で絞り込むため、stateではなくクエリパラメータを付け替える。
  * 遷移するだけなのでリンクとして描画し、新規タブで開く操作も効くようにしている。
+ * 並び順を変えると記事の並びが変わるので、ページは1ページ目に戻す。
  */
 export default function ArticleSortSwitch({ current }: ArticleSortSwitchProps) {
   return (
@@ -26,7 +27,7 @@ export default function ArticleSortSwitch({ current }: ArticleSortSwitchProps) {
           key={value}
           color={current === value ? "green" : "white"}
           buttonLabel={label}
-          href={`/articles?sort=${value}`}
+          href={toArticlesHref({ sort: value })}
         />
       ))}
     </div>
