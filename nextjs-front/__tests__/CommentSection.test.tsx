@@ -310,6 +310,37 @@ describe("投稿", () => {
     );
   });
 
+  it("続きを読み込んでいる間も、次のコメントを書ける", async () => {
+    stubApi({
+      [LIST]: list([comment(1)], 3, 1),
+      [POST]: () => ({
+        status: 201,
+        json: { data: comment(9, { user: ME, body: "最後" }) },
+      }),
+    });
+    await renderSection();
+    // 続きの読み込みだけを、終わらないようにする
+    const stubbed = fetch;
+    vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+      url.includes("?after=") ? new Promise(() => {}) : stubbed(url, init),
+    );
+    type("コメントを書く", "最後");
+    click("投稿する");
+
+    const button = await screen.findByRole("button", { name: "投稿する" });
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+    expect(
+      (screen.getByLabelText("コメントを書く") as HTMLTextAreaElement).value,
+    ).toBe("");
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "読み込んでいます...",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+  });
+
   it("続きを読み込めなくても、投稿はできたことにする", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     stubApi({

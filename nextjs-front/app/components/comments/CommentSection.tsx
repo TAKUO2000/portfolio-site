@@ -127,10 +127,19 @@ export default function CommentSection({
     setFocusId(commentElementId(posted.id));
     setNotice(nextNotice("success", "コメントを投稿しました。"));
 
-    // 新しいコメントは最後に並ぶので、まだ出していない続きがあれば、間が抜けないように読み込む。
-    // コメントが多い記事で呼びすぎないよう、回数に上限を付ける（残りは「続きのコメントを見る」で読める）
-    let after = page.nextAfter;
-    if (after === null) return;
+    // 投稿は終わっているので待たない（待つと、読み込みの間、入力欄が送信中のまま使えなくなる）
+    // すでに読み込んでいる途中なら、その続きに任せる
+    if (page.nextAfter !== null && !isLoadingMore) {
+      void loadRest(page.nextAfter);
+    }
+  }
+
+  /**
+   * 新しいコメントは最後に並ぶので、まだ出していない続きを、間が抜けないように読み込む。
+   * コメントが多い記事で呼びすぎないよう、回数に上限を付ける（残りは「続きのコメントを見る」で読める）
+   */
+  async function loadRest(startAfter: number) {
+    let after: number | null = startAfter;
     setIsLoadingMore(true);
     try {
       for (let i = 0; after !== null && i < MAX_PAGES_AFTER_POST; i++) {
