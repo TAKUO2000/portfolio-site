@@ -273,6 +273,13 @@ export const SITE_DATA = {
     ] satisfies CareerItem[],
   },
 
+  contact: {
+    description:
+      "TAKUO Log（TAKUO_Log）を運営しているTAKUO2000への問い合わせフォームです。仕事の相談、記事の感想や間違いの指摘などを送れます。",
+    // 改行（\n）はそのまま画面に出す
+    lead: "仕事の相談、記事の感想や間違いの指摘など、\n気軽に送ってください。",
+  },
+
   // プライバシーポリシー（/privacy）と利用規約（/terms）。本文は、それぞれの page.tsx に書いている
   policies: {
     /** 制定日（「2027年1月10日」のように書く）。公開する日に入れる。null の間は出さない */
@@ -293,6 +300,7 @@ export const SITE_DATA = {
     name: "TAKUO2000",
     email: "contact@takuosblog.com",
     links: [
+      { label: "お問い合わせ", href: "/contact" },
       { label: "プライバシーポリシー", href: "/privacy" },
       { label: "利用規約", href: "/terms" },
     ],
