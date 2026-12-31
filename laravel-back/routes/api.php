@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ArticleLikeController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ImageController;
 
 Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
@@ -48,6 +49,9 @@ Route::prefix('articles')->group(function () {
     Route::get('/', [ArticleController::class, 'index']);
     Route::get('/{id}', [ArticleController::class, 'show'])->whereNumber('id');
 });
+
+// 問い合わせはログインなしで送れるため、IP ごとに回数を絞る（回数は AppServiceProvider の contact）
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:contact');
 
 Route::get('/categories', fn() => Category::all(['id', 'name']));
 Route::get('/tags', fn() => Tag::all(['id', 'name']));
