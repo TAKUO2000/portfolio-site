@@ -273,9 +273,37 @@ export const SITE_DATA = {
     ] satisfies CareerItem[],
   },
 
+  contact: {
+    description:
+      "TAKUO Log（TAKUO_Log）を運営しているTAKUO2000への問い合わせフォームです。仕事の相談、記事の感想や間違いの指摘などを送れます。",
+    // 改行（\n）はそのまま画面に出す
+    lead: "仕事の相談、記事の感想や間違いの指摘など、\n気軽に送ってください。",
+  },
+
+  // プライバシーポリシー（/privacy）と利用規約（/terms）。本文は、それぞれの page.tsx に書いている
+  policies: {
+    /** 制定日。規約を最初に公開した日で、文面を直しても変えない。null なら出さない */
+    enactedOn: "2026年12月31日" as string | null,
+    privacy: {
+      title: "プライバシーポリシー",
+      titleEn: "Privacy Policy",
+      lead: "TAKUO_Log（このサイト）が、どんな情報を受け取り、何に使うかをまとめたページです。",
+    },
+    terms: {
+      title: "利用規約",
+      titleEn: "Terms of Use",
+      lead: "TAKUO_Log（このサイト）を使うときの決まりです。会員登録をした時点で、この内容に同意したものとします。",
+    },
+  },
+
   footer: {
     name: "TAKUO2000",
     email: "contact@takuosblog.com",
+    links: [
+      { label: "お問い合わせ", href: "/contact" },
+      { label: "プライバシーポリシー", href: "/privacy" },
+      { label: "利用規約", href: "/terms" },
+    ],
     accounts: FOOTER_ACCOUNTS,
   },
 };

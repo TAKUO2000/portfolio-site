@@ -125,6 +125,29 @@ export default function SignUp() {
           />
         </label>
 
+        {/* 読みに行っても入力した内容が消えないよう、新しいタブで開く */}
+        <p className="text-sm leading-relaxed text-neutral-700">
+          登録すると、
+          <Link
+            className={AUTH_LINK}
+            href="/terms"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            利用規約
+          </Link>
+          と
+          <Link
+            className={AUTH_LINK}
+            href="/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            プライバシーポリシー
+          </Link>
+          に同意したことになります。
+        </p>
+
         {errorMessage && <p className={AUTH_ERROR}>{errorMessage}</p>}
 
         <button className={AUTH_SUBMIT} type="submit" disabled={isSubmitting}>
